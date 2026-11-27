@@ -1,0 +1,31 @@
+# ========================================
+# .gitignore — tells Git which files to IGNORE (not upload to GitHub)
+# ========================================
+
+# Your secret API keys — NEVER push this to GitHub
+.env
+
+# Python junk files
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+dist/
+build/
+venv/
+.venv/
+
+# SQLite database (generated at runtime)
+*.db
+
+# OS & Binary files
+.DS_Store
+Thumbs.db
+*.exe
+cloudflared*
+
+# IDE & scratch files
+.vscode/
+.idea/
+scratch/
+.system_generated/

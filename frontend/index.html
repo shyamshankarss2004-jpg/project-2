@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<!--
+  index.html — The Main Dashboard Page
+  ======================================
+  
+  HOW IT WORKS:
+  This is the single HTML page for the entire dashboard.
+  It's served by FastAPI when you open http://localhost:8000
+  
+  STRUCTURE:
+  - <head>: loads fonts, icons, and our CSS stylesheet
+  - <body>: the visible page content
+    - Top bar: logo + status
+    - Main area: stats, doctor cards, call button, appointments table
+    - Phone overlay: centered glassmorphism modal during calls
+  
+  WHAT YOU NEED TO KNOW:
+  - HTML = the structure (what elements exist)
+  - CSS = the styling (how they look) — in css/style.css
+  - JavaScript = the behavior (what happens when you click) — in js/app.js
+  - Each element has an "id" so JavaScript can find and update it
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediConnect AI — Appointment Dashboard</title>
+    
+    <!-- Google Fonts — professional typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons — clean, minimal icon set (like Feather icons) -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    
+    <!-- Our stylesheet -->
+    <link rel="stylesheet" href="/css/style.css?v=23">
+</head>
+<body>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- MAIN CONTENT AREA — single page, no sidebar        -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <main class="main-content">
+
+        <!-- ── Header bar ─────────────────────────────── -->
+        <header class="top-bar">
+            <div class="top-bar-left">
+                <div class="logo-row">
+                    <div class="logo-icon">
+                        <i data-lucide="heart-pulse"></i>
+                    </div>
+                    <div>
+                        <h1>MediConnect AI</h1>
+                        <p class="subtitle" id="current-date"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="top-bar-right">
+                <!-- Connection status indicator -->
+                <div class="status-badge" id="connection-status">
+                    <span class="status-dot offline"></span>
+                    <span>Disconnected</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- ── Stats cards row ────────────────────────── -->
+        <section class="stats-row">
+            <div class="stat-card">
+                <div class="stat-icon doctors-icon">
+                    <i data-lucide="users"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-number" id="stat-doctors">0</span>
+                    <span class="stat-label">Doctors</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon slots-icon">
+                    <i data-lucide="clock"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-number" id="stat-slots">0</span>
+                    <span class="stat-label">Available Slots</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon appointments-icon">
+                    <i data-lucide="calendar-check"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-number" id="stat-appointments">0</span>
+                    <span class="stat-label">Appointments</span>
+                </div>
+            </div>
+            <div class="stat-card call-stat-card" id="call-stat-card">
+                <div class="stat-icon call-icon">
+                    <i data-lucide="phone"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-number" id="stat-call">Idle</span>
+                    <span class="stat-label">Call Status</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Two-column layout ──────────────────────── -->
+        <div class="content-grid">
+
+            <!-- LEFT COLUMN: Doctors + Slots -->
+            <section class="panel" id="doctors-section">
+                <div class="panel-header">
+                    <h2><i data-lucide="stethoscope"></i> Our Doctors</h2>
+                </div>
+                <div class="doctors-grid" id="doctors-list">
+                    <!-- Doctor cards are inserted here by JavaScript -->
+                    <div class="loading-placeholder">Loading doctors...</div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN: Call interface -->
+            <section class="panel" id="call-section">
+                <div class="panel-header">
+                    <h2><i data-lucide="phone-call"></i> Voice Assistant</h2>
+                </div>
+                
+                <!-- Call controls -->
+                <div class="call-controls">
+                    <button id="call-btn" class="call-btn" onclick="toggleCall()">
+                        <div class="call-btn-inner">
+                            <i data-lucide="phone" id="call-icon"></i>
+                        </div>
+                        <span id="call-btn-text">Start Call</span>
+                    </button>
+                    <p class="call-hint" id="call-hint">Click to talk with our AI assistant</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- ── Appointments Table ─────────────────────── -->
+        <section class="panel full-width" id="appointments-section">
+            <div class="panel-header">
+                <h2><i data-lucide="calendar-check"></i> Appointments</h2>
+                <button class="refresh-btn" onclick="loadAppointments()">
+                    <i data-lucide="refresh-cw"></i> Refresh
+                </button>
+            </div>
+            <div class="table-wrapper">
+                <table class="appointments-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Patient Phone</th>
+                            <th>Doctor</th>
+                            <th>Specialty</th>
+                            <th>Reason / Symptoms</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="appointments-body">
+                        <!-- Appointment rows are inserted here by JavaScript -->
+                        <tr class="empty-row">
+                            <td colspan="8">No appointments yet. Start a call to book one!</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- PHONE OVERLAY — centered glassmorphism modal       -->
+    <!-- iPhone Liquid Glass design                         -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div class="phone-overlay" id="phone-overlay" style="display: none;">
+        <div class="phone-frame">
+            <!-- Phone top bar -->
+            <div class="phone-top">
+                <div class="phone-notch"></div>
+            </div>
+
+            <!-- Call status area -->
+            <div class="phone-status">
+                <div class="phone-avatar">
+                    <i data-lucide="bot"></i>
+                </div>
+                <h3 class="phone-caller-name">MediConnect AI</h3>
+                <p class="phone-call-status" id="phone-call-status">Connecting...</p>
+                <span class="phone-timer" id="phone-timer">00:00</span>
+            </div>
+
+            <!-- Audio waveform visualization -->
+            <div class="waveform-container" id="waveform-container">
+                <div class="waveform" id="waveform">
+                    <span class="wave-bar"></span>
+                    <span class="wave-bar"></span>
+                    <span class="wave-bar"></span>
+                    <span class="wave-bar"></span>
+                    <span class="wave-bar"></span>
+                    <span class="wave-bar"></span>
+                    <span class="wave-bar"></span>
+                    <span class="wave-bar"></span>
+                    <span class="wave-bar"></span>
+                    <span class="wave-bar"></span>
+                    <span class="wave-bar"></span>
+                    <span class="wave-bar"></span>
+                </div>
+            </div>
+            <!-- Live mic feedback badge -->
+            <div class="mic-status-row">
+                <span class="mic-indicator-dot" id="mic-indicator-dot"></span>
+                <span id="mic-status-label">Mic Active — Listening</span>
+            </div>
+
+            <!-- Phone transcript (the ONLY transcript — no external one) -->
+            <div class="phone-transcript" id="phone-transcript">
+                <!-- Messages appear here during the call -->
+            </div>
+
+            <!-- Phone control buttons -->
+            <div class="phone-controls">
+                <button class="phone-btn mute-btn" id="mute-btn" onclick="toggleMute()">
+                    <i data-lucide="mic"></i>
+                    <span>Mute</span>
+                </button>
+                <button class="phone-btn end-call-btn" onclick="toggleCall()">
+                    <i data-lucide="phone-off"></i>
+                    <span>End</span>
+                </button>
+                <button class="phone-btn speaker-btn" id="speaker-btn">
+                    <i data-lucide="volume-2"></i>
+                    <span>Speaker</span>
+                </button>
+            </div>
+
+            <!-- Phone bottom bar -->
+            <div class="phone-bottom">
+                <div class="phone-home-indicator"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- JAVASCRIPT — the behavior layer                    -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <script src="/js/audio.js?v=25"></script>
+    <script src="/js/app.js?v=25"></script>
+
+    <!-- Initialize Lucide icons (converts <i data-lucide="..."> to SVG) -->
+    <script>lucide.createIcons();</script>
+</body>
+</html>

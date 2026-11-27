@@ -1,0 +1,22 @@
+# =====================================================
+# requirements.txt — Python packages this project needs
+# =====================================================
+# Install with: pip install -r requirements.txt
+
+# Web server framework (like Flask but faster, with WebSocket support)
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+
+# Pipecat — the voice AI pipeline framework (the core of this project)
+# [google,elevenlabs,silero] = install with Google Gemini, ElevenLabs, and Silero VAD support
+pipecat-ai[google,elevenlabs,silero]>=1.17.0
+openai>=1.74.0
+
+# Load API keys from .env file
+python-dotenv==1.1.0
+
+# Better logging (colorful, structured logs)
+loguru==0.7.3
+
+# HTTP client (used internally by some services)
+aiohttp>=3.14.4
